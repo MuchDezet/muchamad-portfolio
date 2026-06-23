@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local agent/editor metadata
+.agent/
+.vscode/
+AGENTS.md
+CLAUDE.md

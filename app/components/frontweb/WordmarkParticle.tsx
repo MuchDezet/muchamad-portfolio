@@ -56,22 +56,26 @@ export default function WordmarkParticle({ src }: { src: string }) {
 
     if (!gl) return;
 
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const containerEl: HTMLDivElement = container;
+    const canvasEl: HTMLCanvasElement = canvas;
+    const webgl: WebGLRenderingContext = gl;
+
+    webgl.enable(webgl.BLEND);
+    webgl.blendFunc(webgl.SRC_ALPHA, webgl.ONE_MINUS_SRC_ALPHA);
 
     function compileShader(type: number, source: string) {
-      const shader = gl!.createShader(type)!;
-      gl!.shaderSource(shader, source);
-      gl!.compileShader(shader);
+      const shader = webgl.createShader(type)!;
+      webgl.shaderSource(shader, source);
+      webgl.compileShader(shader);
       return shader;
     }
 
-    const vs = compileShader(gl.VERTEX_SHADER, vertexShaderSrc);
-    const fs = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSrc);
-    const program = gl.createProgram()!;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
+    const vs = compileShader(webgl.VERTEX_SHADER, vertexShaderSrc);
+    const fs = compileShader(webgl.FRAGMENT_SHADER, fragmentShaderSrc);
+    const program = webgl.createProgram()!;
+    webgl.attachShader(program, vs);
+    webgl.attachShader(program, fs);
+    webgl.linkProgram(program);
 
     let animationId: number;
     let particles: {
@@ -84,9 +88,9 @@ export default function WordmarkParticle({ src }: { src: string }) {
     }[] = [];
     let positionArray: Float32Array;
     let texCoordArray: Float32Array;
-    let positionBuffer: WebGLBuffer | null = gl.createBuffer();
-    let texCoordBuffer: WebGLBuffer | null = gl.createBuffer();
-    let texture: WebGLTexture | null = gl.createTexture();
+    let positionBuffer: WebGLBuffer | null = webgl.createBuffer();
+    let texCoordBuffer: WebGLBuffer | null = webgl.createBuffer();
+    let texture: WebGLTexture | null = webgl.createTexture();
 
     const mouse = { x: -1000, y: -1000 };
     let animationCount = 0;
@@ -108,12 +112,12 @@ export default function WordmarkParticle({ src }: { src: string }) {
     };
 
     function initParticles() {
-      gl!.bindTexture(gl!.TEXTURE_2D, texture);
-      gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, image);
-      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
-      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
-      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
-      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MAG_FILTER, gl!.LINEAR);
+      webgl.bindTexture(webgl.TEXTURE_2D, texture);
+      webgl.texImage2D(webgl.TEXTURE_2D, 0, webgl.RGBA, webgl.RGBA, webgl.UNSIGNED_BYTE, image);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_S, webgl.CLAMP_TO_EDGE);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_T, webgl.CLAMP_TO_EDGE);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_MIN_FILTER, webgl.LINEAR);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_MAG_FILTER, webgl.LINEAR);
 
       const tempCanvas = document.createElement("canvas");
       const ctx = tempCanvas.getContext("2d", { willReadFrequently: true });
@@ -159,37 +163,35 @@ export default function WordmarkParticle({ src }: { src: string }) {
       positionArray = new Float32Array(positions);
       texCoordArray = new Float32Array(texCoords);
 
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, texCoordBuffer);
-      gl!.bufferData(gl!.ARRAY_BUFFER, texCoordArray, gl!.STATIC_DRAW);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, texCoordBuffer);
+      webgl.bufferData(webgl.ARRAY_BUFFER, texCoordArray, webgl.STATIC_DRAW);
 
       resize();
       animate();
     }
 
     function resize() {
-      if (!canvas || !container) return;
-
       const dpr = window.devicePixelRatio || 1;
-      const rect = container.getBoundingClientRect();
+      const rect = containerEl.getBoundingClientRect();
 
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvasEl.width = rect.width * dpr;
+      canvasEl.height = rect.height * dpr;
 
-      const exactPointSize = canvas.width / sampleWidth;
+      const exactPointSize = canvasEl.width / sampleWidth;
       pointSize = Math.max(1.0, Math.ceil(exactPointSize));
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        p.originalX = p.normX * canvas.width;
-        p.originalY = p.normY * canvas.height;
+        p.originalX = p.normX * canvasEl.width;
+        p.originalY = p.normY * canvasEl.height;
         positionArray[i * 2] = p.originalX;
         positionArray[i * 2 + 1] = p.originalY;
         p.velocityX = 0;
         p.velocityY = 0;
       }
 
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, positionBuffer);
-      gl!.bufferData(gl!.ARRAY_BUFFER, positionArray, gl!.DYNAMIC_DRAW);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, positionBuffer);
+      webgl.bufferData(webgl.ARRAY_BUFFER, positionArray, webgl.DYNAMIC_DRAW);
     }
 
     window.addEventListener("resize", resize);
@@ -252,42 +254,41 @@ export default function WordmarkParticle({ src }: { src: string }) {
         }
       }
 
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, positionBuffer);
-      gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, positionArray);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, positionBuffer);
+      webgl.bufferSubData(webgl.ARRAY_BUFFER, 0, positionArray);
     }
 
     function render() {
-      if (!gl) return;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      webgl.viewport(0, 0, canvasEl.width, canvasEl.height);
+      webgl.clearColor(0, 0, 0, 0);
+      webgl.clear(webgl.COLOR_BUFFER_BIT);
 
       if (particles.length === 0) return;
 
-      gl.useProgram(program);
+      webgl.useProgram(program);
 
-      const resolutionLoc = gl.getUniformLocation(program, "u_resolution");
-      gl.uniform2f(resolutionLoc, canvas.width, canvas.height);
+      const resolutionLoc = webgl.getUniformLocation(program, "u_resolution");
+      webgl.uniform2f(resolutionLoc, canvasEl.width, canvasEl.height);
 
-      const pointSizeLoc = gl.getUniformLocation(program, "u_pointSize");
-      gl.uniform1f(pointSizeLoc, pointSize);
+      const pointSizeLoc = webgl.getUniformLocation(program, "u_pointSize");
+      webgl.uniform1f(pointSizeLoc, pointSize);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-      const positionLoc = gl.getAttribLocation(program, "a_position");
-      gl.enableVertexAttribArray(positionLoc);
-      gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, positionBuffer);
+      const positionLoc = webgl.getAttribLocation(program, "a_position");
+      webgl.enableVertexAttribArray(positionLoc);
+      webgl.vertexAttribPointer(positionLoc, 2, webgl.FLOAT, false, 0, 0);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, texCoordBuffer);
-      const texCoordLoc = gl.getAttribLocation(program, "a_texCoord");
-      gl.enableVertexAttribArray(texCoordLoc);
-      gl.vertexAttribPointer(texCoordLoc, 2, gl.FLOAT, false, 0, 0);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, texCoordBuffer);
+      const texCoordLoc = webgl.getAttribLocation(program, "a_texCoord");
+      webgl.enableVertexAttribArray(texCoordLoc);
+      webgl.vertexAttribPointer(texCoordLoc, 2, webgl.FLOAT, false, 0, 0);
 
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      const textureLoc = gl.getUniformLocation(program, "u_texture");
-      gl.uniform1i(textureLoc, 0);
+      webgl.activeTexture(webgl.TEXTURE0);
+      webgl.bindTexture(webgl.TEXTURE_2D, texture);
+      const textureLoc = webgl.getUniformLocation(program, "u_texture");
+      webgl.uniform1i(textureLoc, 0);
 
-      gl.drawArrays(gl.POINTS, 0, particles.length);
+      webgl.drawArrays(webgl.POINTS, 0, particles.length);
     }
 
     function animate() {
@@ -297,8 +298,7 @@ export default function WordmarkParticle({ src }: { src: string }) {
     }
 
     const handleMouseMove = (event: MouseEvent) => {
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvasEl.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       mouse.x = (event.clientX - rect.left) * dpr;
       mouse.y = (event.clientY - rect.top) * dpr;
@@ -311,12 +311,10 @@ export default function WordmarkParticle({ src }: { src: string }) {
       window.removeEventListener("resize", resize);
       document.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(animationId);
-      if (gl) {
-        gl.deleteBuffer(positionBuffer);
-        gl.deleteBuffer(texCoordBuffer);
-        gl.deleteTexture(texture);
-        gl.deleteProgram(program);
-      }
+      webgl.deleteBuffer(positionBuffer);
+      webgl.deleteBuffer(texCoordBuffer);
+      webgl.deleteTexture(texture);
+      webgl.deleteProgram(program);
     };
   }, [src]);
 

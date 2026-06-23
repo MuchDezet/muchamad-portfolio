@@ -53,7 +53,7 @@ export default function WorkProjectPage() {
       <motion.main
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
         className="min-h-screen bg-[#050505] text-white flex items-center justify-center"
       >
         <div className="text-center">
@@ -68,7 +68,7 @@ export default function WorkProjectPage() {
     <motion.main
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
     >
       <ProjectComponent />
     </motion.main>

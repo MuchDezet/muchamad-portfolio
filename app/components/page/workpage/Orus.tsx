@@ -11,7 +11,7 @@ const fadeUp = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
   },
 };
 
@@ -73,7 +73,7 @@ export default function OrusCaseStudy() {
         <motion.h1
           initial={{ opacity: 0, y: 100 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] as const }}
           className="text-[20vw] sm:text-[18vw] md:text-[15vw] lg:text-[12vw] leading-[0.8] font-bold tracking-tighter uppercase"
         >
           Orus-Energy
@@ -238,7 +238,7 @@ export default function OrusCaseStudy() {
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] as const }}
                 src="/img/portfolio/orus/orus2.png"
                 alt="Orus Full Page Design Layout"
                 /* Menggunakan h-auto dan object-contain agar dirender utuh 100% tanpa crop */

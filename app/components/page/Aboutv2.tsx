@@ -256,7 +256,7 @@ export default function Aboutv2() {
           }}
           transition={{
             opacity: { duration: 0.3, ease: 'linear' },
-            default: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } 
+            default: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } 
           }}
         >
           <AnimatePresence mode="wait">
@@ -268,7 +268,7 @@ export default function Aboutv2() {
                 initial={{ opacity: 0, scale: 1.1, filter: 'grayscale(100%)' }}
                 animate={{ opacity: 1, scale: 1, filter: 'grayscale(0%)' }}
                 exit={{ opacity: 0, scale: 1.05, filter: 'grayscale(100%)' }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] as const }}
                 className="absolute inset-0 w-full h-full object-cover"
               />
             )}

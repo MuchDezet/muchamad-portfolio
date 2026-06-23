@@ -84,7 +84,7 @@ function AnimatedReveal({
         transition={{
           duration: 1.4,
           delay,
-          ease: [0.76, 0, 0.24, 1],
+          ease: [0.76, 0, 0.24, 1] as const,
         }}
       >
         {children}
@@ -179,7 +179,7 @@ function ImageHoverFollower({ children, hoverImagePath }: { children: React.Reac
         }}
         transition={{
           opacity: { duration: 0.4, ease: 'easeOut' },
-          scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] }
+          scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const }
         }}
       >
         <div style={{

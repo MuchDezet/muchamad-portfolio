@@ -72,7 +72,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
       <motion.div
         layoutId="hero-wordmark"
         className="relative z-10 w-[90%] max-w-[700px] flex justify-center items-center"
-        transition={{ layout: { duration: 1.2, ease: [0.76, 0, 0.24, 1] } }}
+        transition={{ layout: { duration: 1.2, ease: [0.76, 0, 0.24, 1] as const } }}
       >
         <div className="w-full relative overflow-hidden flex justify-center" style={{ height: 'auto' }}>
           <img

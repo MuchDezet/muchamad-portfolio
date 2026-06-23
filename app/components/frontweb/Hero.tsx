@@ -118,7 +118,7 @@ export default function Hero({ isLoading = false }: HeroProps) { // Terima prop 
               initial={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{
-                layout: { duration: 1.2, ease: [0.76, 0, 0.24, 1] },
+                layout: { duration: 1.2, ease: [0.76, 0, 0.24, 1] as const },
                 opacity: { duration: 0.8, ease: "easeInOut" }
               }}
             >

@@ -26,11 +26,11 @@ const StairsReveal = ({
     initial: { top: "-100%" },
     enter: (i: number) => ({
       top: "0%",
-      transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1], delay: 0.05 * i },
+      transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1] as const, delay: 0.05 * i },
     }),
     exit: (i: number) => ({
       top: "100%",
-      transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1], delay: 0.05 * i },
+      transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1] as const, delay: 0.05 * i },
     }),
   };
 

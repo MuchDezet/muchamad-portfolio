@@ -48,7 +48,7 @@ export default function Notif() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+                    transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] as const }}
                 >
                     {/* Background WebGL Shader Canvas */}
                     <div className="webgl-canvas" aria-hidden="true">
@@ -84,7 +84,7 @@ export default function Notif() {
                             <motion.h1
                                 initial={{ y: 30, opacity: 0 }}
                                 animate={{ y: 0, opacity: 1 }}
-                                transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.4 }}
+                                transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] as const, delay: 0.4 }}
                             >
                                 DESKTOP REQUIRED
                             </motion.h1>
@@ -92,7 +92,7 @@ export default function Notif() {
                             <motion.p
                                 initial={{ y: 20, opacity: 0 }}
                                 animate={{ y: 0, opacity: 0.8 }}
-                                transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.5 }}
+                                transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] as const, delay: 0.5 }}
                             >
                                 This digital ecosystem utilizes advanced WebGL processing, architectural viewport layouts, and spatial interactive nodes designed strictly for immersive desktop environments.
                             </motion.p>
@@ -103,7 +103,7 @@ export default function Notif() {
                             className="action-container"
                             initial={{ y: 30, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1], delay: 0.6 }}
+                            transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] as const, delay: 0.6 }}
                         >
                             <button
                                 className={`btn-premium btn-copy ${copied ? "copied" : ""}`}

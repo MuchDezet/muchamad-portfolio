@@ -206,7 +206,7 @@ export default function WorkPure() {
             <motion.h1
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] as const, delay: 0.1 }}
               className="hero-title"
             >
               My
@@ -217,7 +217,7 @@ export default function WorkPure() {
             <motion.h1
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] as const, delay: 0.2 }}
               className="hero-title italic-serif"
             >
               Works.

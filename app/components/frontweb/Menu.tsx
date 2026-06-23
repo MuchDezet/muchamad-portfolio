@@ -281,7 +281,7 @@ const KineticText = ({
         initial={{ y: "120%", rotateZ: 5, opacity: 0 }}
         animate={{ y: "0%", rotateZ: 0, opacity: 1 }}
         exit={{ y: "-120%", rotateZ: -5, opacity: 0 }}
-        transition={{ duration: 1.2, delay: 0.1 * index, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 1.2, delay: 0.1 * index, ease: [0.16, 1, 0.3, 1] as const }}
         className="overflow-hidden mb-0 md:mb-1"
       >
         <button
@@ -403,8 +403,8 @@ export default function Menu({
           <motion.div
             initial={{ clipPath: "circle(0% at 50% -20%)" }}
             animate={{ clipPath: "circle(150% at 50% 50%)" }}
-            exit={{ clipPath: "circle(0% at 50% 120%)", transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1] } }}
-            transition={{ duration: 1.5, ease: [0.76, 0, 0.24, 1] }}
+            exit={{ clipPath: "circle(0% at 50% 120%)", transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1] as const } }}
+            transition={{ duration: 1.5, ease: [0.76, 0, 0.24, 1] as const }}
             className="fixed inset-0 z-[100] bg-black text-white selection:bg-white selection:text-black overflow-hidden"
             style={{ height: '100svh' }}
           >

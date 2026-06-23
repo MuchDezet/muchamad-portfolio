@@ -242,17 +242,22 @@ const LogoParticle = memo(function LogoParticle({ src, alt }: { src: string; alt
     });
     if (!gl) return;
 
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const containerEl: HTMLDivElement = container;
+    const canvasEl: HTMLCanvasElement = canvas;
+    const imgEl: HTMLImageElement = img;
+    const webgl: WebGLRenderingContext = gl;
+
+    webgl.enable(webgl.BLEND);
+    webgl.blendFunc(webgl.SRC_ALPHA, webgl.ONE_MINUS_SRC_ALPHA);
 
     const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src); gl.compileShader(s); return s;
+      const s = webgl.createShader(type)!;
+      webgl.shaderSource(s, src); webgl.compileShader(s); return s;
     };
-    const program = gl.createProgram()!;
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, LOGO_VERT));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, LOGO_FRAG));
-    gl.linkProgram(program);
+    const program = webgl.createProgram()!;
+    webgl.attachShader(program, compile(webgl.VERTEX_SHADER, LOGO_VERT));
+    webgl.attachShader(program, compile(webgl.FRAGMENT_SHADER, LOGO_FRAG));
+    webgl.linkProgram(program);
 
     const cfg = {
       distortionRadius: 55,
@@ -266,9 +271,9 @@ const LogoParticle = memo(function LogoParticle({ src, alt }: { src: string; alt
     let particles: { normX: number; normY: number; origX: number; origY: number; vx: number; vy: number }[] = [];
     let posArr: Float32Array;
     let texArr: Float32Array;
-    const posBuf = gl.createBuffer();
-    const texBuf = gl.createBuffer();
-    const texture = gl.createTexture();
+    const posBuf = webgl.createBuffer();
+    const texBuf = webgl.createBuffer();
+    const texture = webgl.createTexture();
     const mouse = { x: -9999, y: -9999 };
     let animCnt = 0;
     let ptSize = 2;
@@ -278,26 +283,26 @@ const LogoParticle = memo(function LogoParticle({ src, alt }: { src: string; alt
     const SCATTER_PAD = 60;
     function syncCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = container.clientWidth + SCATTER_PAD * 2;
-      const h = container.clientHeight + SCATTER_PAD * 2;
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      canvas.style.left = `-${SCATTER_PAD}px`;
-      canvas.style.top = `-${SCATTER_PAD}px`;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      const w = containerEl.clientWidth + SCATTER_PAD * 2;
+      const h = containerEl.clientHeight + SCATTER_PAD * 2;
+      canvasEl.style.width = `${w}px`;
+      canvasEl.style.height = `${h}px`;
+      canvasEl.style.left = `-${SCATTER_PAD}px`;
+      canvasEl.style.top = `-${SCATTER_PAD}px`;
+      canvasEl.width = w * dpr;
+      canvasEl.height = h * dpr;
     }
 
     const image = new Image();
     image.crossOrigin = 'anonymous';
     image.src = src;
     image.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      webgl.bindTexture(webgl.TEXTURE_2D, texture);
+      webgl.texImage2D(webgl.TEXTURE_2D, 0, webgl.RGBA, webgl.RGBA, webgl.UNSIGNED_BYTE, image);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_S, webgl.CLAMP_TO_EDGE);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_WRAP_T, webgl.CLAMP_TO_EDGE);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_MIN_FILTER, webgl.LINEAR);
+      webgl.texParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_MAG_FILTER, webgl.LINEAR);
 
       const tmp = document.createElement('canvas');
       const ctx = tmp.getContext('2d', { willReadFrequently: true })!;
@@ -320,18 +325,17 @@ const LogoParticle = memo(function LogoParticle({ src, alt }: { src: string; alt
       }
       posArr = new Float32Array(pos);
       texArr = new Float32Array(tex);
-      gl.bindBuffer(gl.ARRAY_BUFFER, texBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, texArr, gl.STATIC_DRAW);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, texBuf);
+      webgl.bufferData(webgl.ARRAY_BUFFER, texArr, webgl.STATIC_DRAW);
       // Tunggu satu frame agar img sudah punya ukuran render
       requestAnimationFrame(() => { resize(); animate(); });
     };
 
     function resize() {
-      if (!canvas || !img || !container) return;
       syncCanvas();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const ir = img.getBoundingClientRect();
-      const cr = container.getBoundingClientRect();
+      const ir = imgEl.getBoundingClientRect();
+      const cr = containerEl.getBoundingClientRect();
 
       const imgW = ir.width * dpr;
       const imgH = ir.height * dpr;
@@ -347,8 +351,8 @@ const LogoParticle = memo(function LogoParticle({ src, alt }: { src: string; alt
         posArr[i * 2 + 1] = p.origY;
         p.vx = p.vy = 0;
       }
-      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, posArr, gl.DYNAMIC_DRAW);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, posBuf);
+      webgl.bufferData(webgl.ARRAY_BUFFER, posArr, webgl.DYNAMIC_DRAW);
     }
 
     function physics() {
@@ -384,37 +388,37 @@ const LogoParticle = memo(function LogoParticle({ src, alt }: { src: string; alt
           posArr[i * 2] = tx; posArr[i * 2 + 1] = ty;
         }
       }
-      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, posArr);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, posBuf);
+      webgl.bufferSubData(webgl.ARRAY_BUFFER, 0, posArr);
     }
 
     function render() {
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      webgl.viewport(0, 0, canvasEl.width, canvasEl.height);
+      webgl.clearColor(0, 0, 0, 0);
+      webgl.clear(webgl.COLOR_BUFFER_BIT);
       if (!particles.length) return;
-      gl.useProgram(program);
-      gl.uniform2f(gl.getUniformLocation(program, 'u_resolution'), canvas.width, canvas.height);
-      gl.uniform1f(gl.getUniformLocation(program, 'u_pointSize'), ptSize);
-      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-      const posLoc = gl.getAttribLocation(program, 'a_position');
-      gl.enableVertexAttribArray(posLoc);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, texBuf);
-      const texLoc = gl.getAttribLocation(program, 'a_texCoord');
-      gl.enableVertexAttribArray(texLoc);
-      gl.vertexAttribPointer(texLoc, 2, gl.FLOAT, false, 0, 0);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.uniform1i(gl.getUniformLocation(program, 'u_texture'), 0);
-      gl.drawArrays(gl.POINTS, 0, particles.length);
+      webgl.useProgram(program);
+      webgl.uniform2f(webgl.getUniformLocation(program, 'u_resolution'), canvasEl.width, canvasEl.height);
+      webgl.uniform1f(webgl.getUniformLocation(program, 'u_pointSize'), ptSize);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, posBuf);
+      const posLoc = webgl.getAttribLocation(program, 'a_position');
+      webgl.enableVertexAttribArray(posLoc);
+      webgl.vertexAttribPointer(posLoc, 2, webgl.FLOAT, false, 0, 0);
+      webgl.bindBuffer(webgl.ARRAY_BUFFER, texBuf);
+      const texLoc = webgl.getAttribLocation(program, 'a_texCoord');
+      webgl.enableVertexAttribArray(texLoc);
+      webgl.vertexAttribPointer(texLoc, 2, webgl.FLOAT, false, 0, 0);
+      webgl.activeTexture(webgl.TEXTURE0);
+      webgl.bindTexture(webgl.TEXTURE_2D, texture);
+      webgl.uniform1i(webgl.getUniformLocation(program, 'u_texture'), 0);
+      webgl.drawArrays(webgl.POINTS, 0, particles.length);
     }
 
     function animate() { physics(); render(); animId = requestAnimationFrame(animate); }
 
     const onMove = (e: MouseEvent) => {
       // koordinat relatif terhadap canvas (bukan container)
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvasEl.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       mouse.x = (e.clientX - rect.left) * dpr;
       mouse.y = (e.clientY - rect.top) * dpr;
@@ -423,18 +427,18 @@ const LogoParticle = memo(function LogoParticle({ src, alt }: { src: string; alt
     const onLeave = () => { mouse.x = -9999; mouse.y = -9999; };
 
     window.addEventListener('resize', resize);
-    container.addEventListener('mousemove', onMove);
-    container.addEventListener('mouseleave', onLeave);
+    containerEl.addEventListener('mousemove', onMove);
+    containerEl.addEventListener('mouseleave', onLeave);
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
-      container.removeEventListener('mousemove', onMove);
-      container.removeEventListener('mouseleave', onLeave);
-      gl.deleteBuffer(posBuf);
-      gl.deleteBuffer(texBuf);
-      gl.deleteTexture(texture);
-      gl.deleteProgram(program);
+      containerEl.removeEventListener('mousemove', onMove);
+      containerEl.removeEventListener('mouseleave', onLeave);
+      webgl.deleteBuffer(posBuf);
+      webgl.deleteBuffer(texBuf);
+      webgl.deleteTexture(texture);
+      webgl.deleteProgram(program);
     };
   }, [src]);
 
